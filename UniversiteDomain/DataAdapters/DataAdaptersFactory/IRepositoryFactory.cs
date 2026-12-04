@@ -17,6 +17,9 @@ public interface IRepositoryFactory
     // Renvoie le repository des UEs
     IUeRepository UeRepository();
 
+    // Renvoie le repository des notes
+    INoteRepository NoteRepository();
+
     // Méthodes qui agissent sur toute la source de données :
     // tout supprimer, tout créer, enregistrer les modifications
     Task EnsureDeletedAsync();

@@ -18,6 +18,9 @@ public class Ue
     // On crée une liste vide (et pas null) pour éviter les erreurs.
     public List<Parcours> EnseigneeDans { get; set; } = new();
 
+    // Les notes données dans cette UE (une note maximum par étudiant)
+    public List<Note> Notes { get; set; } = new();
+
     /// <summary>
     /// Affiche l'UE sous forme de texte (utile pour le débogage).
     /// </summary>
