@@ -18,6 +18,9 @@ public class Parcours
     // On crée une liste vide (et pas null) pour éviter les erreurs quand aucun étudiant n'est inscrit.
     public List<Etudiant> Inscrits { get; set; } = new();
 
+    // ManyToMany : un parcours contient plusieurs UEs (et une UE peut être dans plusieurs parcours)
+    public List<Ue> UesEnseignees { get; set; } = new();
+
     /// <summary>
     /// Affiche le parcours sous forme de texte (utile pour le débogage).
     /// </summary>

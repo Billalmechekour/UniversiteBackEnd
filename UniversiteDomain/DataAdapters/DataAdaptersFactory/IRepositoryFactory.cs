@@ -14,6 +14,9 @@ public interface IRepositoryFactory
     // Renvoie le repository des étudiants
     IEtudiantRepository EtudiantRepository();
 
+    // Renvoie le repository des UEs
+    IUeRepository UeRepository();
+
     // Méthodes qui agissent sur toute la source de données :
     // tout supprimer, tout créer, enregistrer les modifications
     Task EnsureDeletedAsync();
