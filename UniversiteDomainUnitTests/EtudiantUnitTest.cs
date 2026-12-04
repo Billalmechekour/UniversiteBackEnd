@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Moq;
 using UniversiteDomain.DataAdapters;
+using UniversiteDomain.DataAdapters.DataAdaptersFactory;
 using UniversiteDomain.Entities;
 using UniversiteDomain.Exceptions.EtudiantExceptions;
 using UniversiteDomain.UseCases.EtudiantUseCases.Create;
@@ -34,23 +35,23 @@ public class EtudiantUnitTest
         Etudiant etudiantSansId = new Etudiant { NumEtud = numEtud, Nom = nom, Prenom = prenom, Email = email };
 
         // Création d'un faux repository (mock) qui simule IEtudiantRepository
-        var mock = new Mock<IEtudiantRepository>();
+        var mockEtudiant = new Mock<IEtudiantRepository>();
 
         // Simulation de FindByConditionAsync :
         // quelle que soit la condition, on renvoie une liste vide (l'étudiant n'existe pas déjà)
-        var reponseFindByCondition = new List<Etudiant>();
-        mock.Setup(repo => repo.FindByConditionAsync(It.IsAny<Expression<Func<Etudiant, bool>>>()))
-            .ReturnsAsync(reponseFindByCondition);
+        mockEtudiant.Setup(repo => repo.FindByConditionAsync(It.IsAny<Expression<Func<Etudiant, bool>>>()))
+            .ReturnsAsync(new List<Etudiant>());
 
         // Simulation de CreateAsync : l'ajout renvoie l'étudiant avec l'Id 1
         Etudiant etudiantCree = new Etudiant { Id = id, NumEtud = numEtud, Nom = nom, Prenom = prenom, Email = email };
-        mock.Setup(repo => repo.CreateAsync(etudiantSansId)).ReturnsAsync(etudiantCree);
+        mockEtudiant.Setup(repo => repo.CreateAsync(etudiantSansId)).ReturnsAsync(etudiantCree);
 
-        // Le faux repository est prêt à être utilisé
-        var fauxEtudiantRepository = mock.Object;
+        // Création d'une fausse factory qui renvoie le faux repository
+        var mockFactory = new Mock<IRepositoryFactory>();
+        mockFactory.Setup(facto => facto.EtudiantRepository()).Returns(mockEtudiant.Object);
 
-        // Création du use case en lui injectant le faux repository
-        CreateEtudiantUseCase useCase = new CreateEtudiantUseCase(fauxEtudiantRepository);
+        // Création du use case en lui injectant la fausse factory
+        CreateEtudiantUseCase useCase = new CreateEtudiantUseCase(mockFactory.Object);
 
         // Appel du use case
         var etudiantTeste = await useCase.ExecuteAsync(etudiantSansId);
@@ -73,11 +74,14 @@ public class EtudiantUnitTest
         Etudiant etudiant = new Etudiant { NumEtud = "et2", Nom = "Martin", Prenom = "Paul", Email = "pas-un-email" };
 
         // Le faux repository dit que l'étudiant n'existe pas déjà
-        var mock = new Mock<IEtudiantRepository>();
-        mock.Setup(repo => repo.FindByConditionAsync(It.IsAny<Expression<Func<Etudiant, bool>>>()))
+        var mockEtudiant = new Mock<IEtudiantRepository>();
+        mockEtudiant.Setup(repo => repo.FindByConditionAsync(It.IsAny<Expression<Func<Etudiant, bool>>>()))
             .ReturnsAsync(new List<Etudiant>());
 
-        CreateEtudiantUseCase useCase = new CreateEtudiantUseCase(mock.Object);
+        var mockFactory = new Mock<IRepositoryFactory>();
+        mockFactory.Setup(facto => facto.EtudiantRepository()).Returns(mockEtudiant.Object);
+
+        CreateEtudiantUseCase useCase = new CreateEtudiantUseCase(mockFactory.Object);
 
         // On vérifie que le use case lève bien l'exception attendue
         Assert.ThrowsAsync<InvalidEmailException>(async () => await useCase.ExecuteAsync(etudiant));

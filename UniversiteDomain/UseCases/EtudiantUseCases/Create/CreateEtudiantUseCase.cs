@@ -1,4 +1,5 @@
 using UniversiteDomain.DataAdapters;
+using UniversiteDomain.DataAdapters.DataAdaptersFactory;
 using UniversiteDomain.Entities;
 using UniversiteDomain.Exceptions.EtudiantExceptions;
 using UniversiteDomain.Util;
@@ -9,10 +10,10 @@ namespace UniversiteDomain.UseCases.EtudiantUseCases.Create;
 /// Use case "Créer un étudiant".
 /// Il vérifie les règles de gestion puis demande au repository d'enregistrer l'étudiant.
 ///
-/// Le repository est reçu par injection de dépendances grâce au constructeur primaire
-/// (le paramètre etudiantRepository est utilisable dans toute la classe).
+/// La factory des repositories est reçue par injection de dépendances grâce au constructeur primaire
+/// (le paramètre repositoryFactory est utilisable dans toute la classe).
 /// </summary>
-public class CreateEtudiantUseCase(IEtudiantRepository etudiantRepository)
+public class CreateEtudiantUseCase(IRepositoryFactory repositoryFactory)
 {
     /// <summary>
     /// Crée un étudiant à partir de ses informations.
@@ -33,6 +34,7 @@ public class CreateEtudiantUseCase(IEtudiantRepository etudiantRepository)
         await CheckBusinessRules(etudiant);
 
         // 2. On ajoute l'étudiant dans la source de données
+        IEtudiantRepository etudiantRepository = repositoryFactory.EtudiantRepository();
         Etudiant etudiantCree = await etudiantRepository.CreateAsync(etudiant);
 
         // 3. On enregistre les modifications
@@ -50,11 +52,13 @@ public class CreateEtudiantUseCase(IEtudiantRepository etudiantRepository)
         ArgumentNullException.ThrowIfNull(etudiant);
         ArgumentNullException.ThrowIfNull(etudiant.NumEtud);
         ArgumentNullException.ThrowIfNull(etudiant.Email);
+        ArgumentNullException.ThrowIfNull(repositoryFactory);
+        IEtudiantRepository etudiantRepository = repositoryFactory.EtudiantRepository();
         ArgumentNullException.ThrowIfNull(etudiantRepository);
 
         // Règle 1 : le numéro étudiant ne doit pas déjà exister
         List<Etudiant> existe = await etudiantRepository.FindByConditionAsync(e => e.NumEtud.Equals(etudiant.NumEtud));
-        if (existe.Count > 0)
+        if (existe != null && existe.Count > 0)
         {
             throw new DuplicateNumEtudException(etudiant.NumEtud + " - ce numéro d'étudiant est déjà affecté à un étudiant");
         }
@@ -67,7 +71,7 @@ public class CreateEtudiantUseCase(IEtudiantRepository etudiantRepository)
 
         // Règle 3 : l'email ne doit pas déjà être utilisé
         existe = await etudiantRepository.FindByConditionAsync(e => e.Email.Equals(etudiant.Email));
-        if (existe.Count > 0)
+        if (existe != null && existe.Count > 0)
         {
             throw new DuplicateEmailException(etudiant.Email + " est déjà affecté à un étudiant");
         }

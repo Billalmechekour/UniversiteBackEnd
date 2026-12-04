@@ -22,11 +22,19 @@ public class Etudiant
     // Adresse email
     public string Email { get; set; } = string.Empty;
 
+    // ManyToOne : l'étudiant est inscrit dans un parcours.
+    // Il vaut null tant que l'étudiant n'est inscrit dans aucun parcours.
+    public Parcours? ParcoursSuivi { get; set; } = null;
+
     /// <summary>
     /// Affiche l'étudiant sous forme de texte (utile pour le débogage).
     /// </summary>
     public override string ToString()
     {
-        return $"ID {Id} : {NumEtud} - {Nom} {Prenom}";
+        if (ParcoursSuivi == null)
+        {
+            return $"ID {Id} : {NumEtud} - {Nom} {Prenom} (inscrit dans aucun parcours)";
+        }
+        return $"ID {Id} : {NumEtud} - {Nom} {Prenom} inscrit en {ParcoursSuivi}";
     }
 }
