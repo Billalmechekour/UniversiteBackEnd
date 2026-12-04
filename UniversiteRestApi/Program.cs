@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UniversiteDomain.DataAdapters.DataAdaptersFactory;
+using UniversiteDomain.JeuxDeDonnees;
 using UniversiteEFDataProvider.Data;
 using UniversiteEFDataProvider.RepositoryFactories;
 
@@ -49,23 +50,19 @@ app.MapControllers();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// ----- Initialisation de la base de données -----
-// ATTENTION : la base est vidée à chaque lancement !
+// ----- Initialisation de la base de données avec un jeu de données -----
+// ATTENTION : la base est supprimée puis recréée et remplie à chaque lancement !
 // Commentez ce bloc si vous voulez garder vos données d'un lancement à l'autre.
+ILogger logger = app.Services.GetRequiredService<ILogger<BdBuilder>>();
+logger.LogInformation("Chargement des données de test");
 using (var scope = app.Services.CreateScope())
 {
-    // On récupère le logger pour afficher des messages dans la console
-    var logger = scope.ServiceProvider.GetRequiredService<ILogger<UniversiteDbContext>>();
-    // On récupère le contexte de la base de données (stocké dans les services)
-    DbContext context = scope.ServiceProvider.GetRequiredService<UniversiteDbContext>();
+    // On récupère la factory des repositories (stockée dans les services)
+    IRepositoryFactory repositoryFactory = scope.ServiceProvider.GetRequiredService<IRepositoryFactory>();
 
-    logger.LogInformation("Initialisation de la base de données");
-    // Suppression de la base si elle existe
-    logger.LogInformation("Suppression de la BD si elle existe");
-    await context.Database.EnsureDeletedAsync();
-    // Création de la base et des tables à partir des entités
-    logger.LogInformation("Création de la BD et des tables à partir des entities");
-    await context.Database.EnsureCreatedAsync();
+    // C'est ici que l'on choisit le jeu de données (par exemple un autre pour démarrer sur une base vide)
+    BdBuilder seedBd = new BasicBdBuilder(repositoryFactory);
+    await seedBd.BuildUniversiteBdAsync();
 }
 
 // Lancement de l'application (le serveur attend les requêtes HTTP)

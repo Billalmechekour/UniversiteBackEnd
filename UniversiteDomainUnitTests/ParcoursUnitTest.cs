@@ -77,6 +77,24 @@ public class ParcoursUnitTest
     }
 
     /// <summary>
+    /// Cas d'erreur : un nom de parcours d'un seul caractère doit lever une InvalidNomParcoursException.
+    /// </summary>
+    [Test]
+    public void CreateParcoursUseCase_NomTropCourt()
+    {
+        // "M" : 1 seul caractère (il en faut au moins 2, comme "M1")
+        Parcours parcours = new Parcours { NomParcours = "M", AnneeFormation = 1 };
+
+        var mockParcours = new Mock<IParcoursRepository>();
+        var mockFactory = new Mock<IRepositoryFactory>();
+        mockFactory.Setup(facto => facto.ParcoursRepository()).Returns(mockParcours.Object);
+
+        CreateParcoursUseCase useCase = new CreateParcoursUseCase(mockFactory.Object);
+
+        Assert.ThrowsAsync<InvalidNomParcoursException>(async () => await useCase.ExecuteAsync(parcours));
+    }
+
+    /// <summary>
     /// Cas normal : l'étudiant et le parcours existent, l'étudiant n'est pas encore inscrit.
     /// </summary>
     [Test]

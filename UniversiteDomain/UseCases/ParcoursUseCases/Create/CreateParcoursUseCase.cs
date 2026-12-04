@@ -51,10 +51,10 @@ public class CreateParcoursUseCase(IRepositoryFactory repositoryFactory)
         IParcoursRepository parcoursRepository = repositoryFactory.ParcoursRepository();
         ArgumentNullException.ThrowIfNull(parcoursRepository);
 
-        // Règle 1 : le nom du parcours doit contenir au moins 3 caractères
-        if (parcours.NomParcours.Length < 3)
+        // Règle 1 : le nom du parcours doit contenir au moins 2 caractères (ex : "M1")
+        if (parcours.NomParcours.Length < 2)
         {
-            throw new InvalidNomParcoursException(parcours.NomParcours + " incorrect - Le nom d'un parcours doit contenir au moins 3 caractères");
+            throw new InvalidNomParcoursException(parcours.NomParcours + " incorrect - Le nom d'un parcours doit contenir au moins 2 caractères");
         }
 
         // Règle 2 : l'année de formation doit être 1 (Master 1) ou 2 (Master 2)
